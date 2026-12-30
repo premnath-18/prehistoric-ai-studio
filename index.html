@@ -3,103 +3,91 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PREHISTORIC AI STUDIO</title>
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;
-  background:#090d18;
-  color:#f5f7ff;
-  font-family:Arial,sans-serif;
-}
-header{
-  padding:22px 18px;
-  border-bottom:1px solid #263047;
-  font-size:20px;
-  font-weight:bold;
-  color:#8d9cff;
-}
-main{max-width:720px;margin:35px auto;padding:18px}
-h1{font-size:34px;margin-bottom:8px}
-.sub{color:#aab3ca;line-height:1.5}
-.panel{
-  background:#131b2d;
-  border:1px solid #293653;
-  border-radius:16px;
-  padding:20px;
-  margin-top:25px;
-}
-label{display:block;margin:18px 0 9px;font-weight:bold}
-textarea,select{
-  width:100%;
-  padding:14px;
-  border-radius:10px;
-  border:1px solid #34415d;
-  background:#0b1221;
-  color:white;
-  font-size:15px;
-}
-textarea{min-height:120px;resize:vertical}
-button{
-  width:100%;
-  padding:16px;
-  margin-top:22px;
-  border:0;
-  border-radius:10px;
-  background:#7185ff;
-  color:white;
-  font-size:16px;
-  font-weight:bold;
-}
-.note{font-size:13px;color:#aab3ca;line-height:1.5}
-#message{margin-top:16px;color:#ffcf7a;line-height:1.5}
-footer{text-align:center;color:#77829b;padding:30px;font-size:12px}
+body{margin:0;background:#080b14;color:#f5f6ff;font-family:Arial,sans-serif}
+header{padding:19px 16px;border-bottom:1px solid #242c42;display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:800;color:#9aa8ff;letter-spacing:1px;font-size:17px}
+.status{font-size:11px;color:#a7b2d2;background:#182039;padding:7px 10px;border-radius:20px}
+main{max-width:850px;margin:auto;padding:25px 17px}
+h1{font-size:32px;margin:15px 0 8px}
+.sub{color:#a3acc3;line-height:1.6}
+.panel{background:#121a2b;border:1px solid #293550;border-radius:16px;padding:19px;margin-top:22px}
+h2{font-size:17px;margin:0 0 16px}
+label{display:block;font-size:14px;font-weight:bold;margin:17px 0 9px}
+textarea,select{width:100%;background:#0a1120;color:white;border:1px solid #35415c;border-radius:10px;padding:14px;font-size:15px}
+textarea{height:125px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.style{border:1px solid #35415c;background:#0b1323;color:#e7eaff;border-radius:10px;padding:13px;text-align:center;font-size:14px;cursor:pointer}
+.style.active{border-color:#8998ff;background:#202b4a}
+button{cursor:pointer}
+.generate{width:100%;padding:16px;margin-top:22px;border:0;border-radius:11px;background:linear-gradient(100deg,#687cff,#a16aff);color:white;font-size:16px;font-weight:bold}
+.preview{height:190px;border:1px dashed #465472;border-radius:12px;background:#0b1220;display:flex;align-items:center;justify-content:center;text-align:center;color:#9ca9c8;padding:15px}
+.small{font-size:12px;color:#8996b4;line-height:1.6}
+footer{text-align:center;color:#71809e;padding:30px 15px;font-size:12px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
-<header>PREHISTORIC AI STUDIO</header>
+<header>
+<div class="logo">PREHISTORIC AI STUDIO</div>
+<div class="status">● STUDIO ONLINE</div>
+</header>
 <main>
-<h1>Imagine it. Create it.</h1>
-<p class="sub">Turn your ideas into AI-generated videos. Choose a style, describe your scene and get ready to create.</p>
+<h1>Create your imagination.</h1>
+<p class="sub">Transform your ideas into cinematic AI video concepts. Choose a visual style and describe your scene.</p>
 
 <section class="panel">
+<h2>01 — Video prompt</h2>
 <label for="prompt">Describe your video</label>
-<textarea id="prompt" placeholder="Describe the video you want to create..."></textarea>
+<textarea id="prompt" placeholder="Describe your scene, characters, environment, lighting and camera movement..."></textarea>
 
-<label for="style">Choose video style</label>
-<select id="style">
-<option>Realistic 3D</option>
-<option>Roblox</option>
-<option>Anime</option>
-<option>Cartoon 3D</option>
-<option>Cinematic</option>
-<option>Sci-fi</option>
-</select>
+<label>02 — Choose your style</label>
+<div class="grid" id="styles">
+<button class="style active" data-style="Realistic 3D">🎬 Realistic 3D</button>
+<button class="style" data-style="Roblox">🧱 Roblox</button>
+<button class="style" data-style="Anime">🌸 Anime</button>
+<button class="style" data-style="Cartoon 3D">🎨 Cartoon 3D</button>
+<button class="style" data-style="Cinematic">🎥 Cinematic</button>
+<button class="style" data-style="Sci-fi">🚀 Sci-fi</button>
+</div>
 
-<label for="duration">Video duration</label>
+<label for="duration">03 — Video duration</label>
 <select id="duration">
 <option value="15">15 seconds</option>
 <option value="20">20 seconds</option>
 <option value="30">30 seconds</option>
 </select>
 
-<button onclick="generateVideo()">Generate video</button>
-<p id="message" role="status"></p>
-<p class="note">AI video generation will be connected in a later step.</p>
+<button class="generate" onclick="generate()">✨ Generate video</button>
+<p id="message" class="small" role="status"></p>
+</section>
+
+<section class="panel">
+<h2>04 — Video preview</h2>
+<div class="preview" id="preview">Your generated video will appear here.</div>
+<p class="small">The video-generation engine is not connected yet. This preview is a placeholder.</p>
 </section>
 </main>
-<footer>PREHISTORIC AI STUDIO · YOUR IDEAS, YOUR WORLD</footer>
+<footer>PREHISTORIC AI STUDIO · CREATE WITHOUT LIMITS</footer>
 
 <script>
-function generateVideo(){
+let selectedStyle="Realistic 3D";
+document.querySelectorAll(".style").forEach(button=>{
+button.addEventListener("click",()=>{
+document.querySelectorAll(".style").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+selectedStyle=button.dataset.style;
+});
+});
+function generate(){
 const prompt=document.getElementById("prompt").value.trim();
+const duration=document.getElementById("duration").value;
 const message=document.getElementById("message");
-if(!prompt){
-message.textContent="Please describe your video first.";
-return;
-}
-message.textContent="Your video settings are ready. AI generation is not connected yet.";
+if(!prompt){message.textContent="Please enter a video description first.";return;}
+message.textContent="Your request is ready: "+selectedStyle+" · "+duration+" seconds. AI generation will be connected in a later development step.";
 }
 </script>
 </body>
