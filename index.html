@@ -1,0 +1,106 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PREHISTORIC AI STUDIO</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#090d18;
+  color:#f5f7ff;
+  font-family:Arial,sans-serif;
+}
+header{
+  padding:22px 18px;
+  border-bottom:1px solid #263047;
+  font-size:20px;
+  font-weight:bold;
+  color:#8d9cff;
+}
+main{max-width:720px;margin:35px auto;padding:18px}
+h1{font-size:34px;margin-bottom:8px}
+.sub{color:#aab3ca;line-height:1.5}
+.panel{
+  background:#131b2d;
+  border:1px solid #293653;
+  border-radius:16px;
+  padding:20px;
+  margin-top:25px;
+}
+label{display:block;margin:18px 0 9px;font-weight:bold}
+textarea,select{
+  width:100%;
+  padding:14px;
+  border-radius:10px;
+  border:1px solid #34415d;
+  background:#0b1221;
+  color:white;
+  font-size:15px;
+}
+textarea{min-height:120px;resize:vertical}
+button{
+  width:100%;
+  padding:16px;
+  margin-top:22px;
+  border:0;
+  border-radius:10px;
+  background:#7185ff;
+  color:white;
+  font-size:16px;
+  font-weight:bold;
+}
+.note{font-size:13px;color:#aab3ca;line-height:1.5}
+#message{margin-top:16px;color:#ffcf7a;line-height:1.5}
+footer{text-align:center;color:#77829b;padding:30px;font-size:12px}
+</style>
+</head>
+<body>
+<header>PREHISTORIC AI STUDIO</header>
+<main>
+<h1>Imagine it. Create it.</h1>
+<p class="sub">Turn your ideas into AI-generated videos. Choose a style, describe your scene and get ready to create.</p>
+
+<section class="panel">
+<label for="prompt">Describe your video</label>
+<textarea id="prompt" placeholder="Describe the video you want to create..."></textarea>
+
+<label for="style">Choose video style</label>
+<select id="style">
+<option>Realistic 3D</option>
+<option>Roblox</option>
+<option>Anime</option>
+<option>Cartoon 3D</option>
+<option>Cinematic</option>
+<option>Sci-fi</option>
+</select>
+
+<label for="duration">Video duration</label>
+<select id="duration">
+<option value="15">15 seconds</option>
+<option value="20">20 seconds</option>
+<option value="30">30 seconds</option>
+</select>
+
+<button onclick="generateVideo()">Generate video</button>
+<p id="message" role="status"></p>
+<p class="note">AI video generation will be connected in a later step.</p>
+</section>
+</main>
+<footer>PREHISTORIC AI STUDIO · YOUR IDEAS, YOUR WORLD</footer>
+
+<script>
+function generateVideo(){
+const prompt=document.getElementById("prompt").value.trim();
+const message=document.getElementById("message");
+if(!prompt){
+message.textContent="Please describe your video first.";
+return;
+}
+message.textContent="Your video settings are ready. AI generation is not connected yet.";
+}
+</script>
+</body>
+</html>
