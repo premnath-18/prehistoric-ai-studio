@@ -74,20 +74,65 @@ footer{text-align:center;color:#71809e;padding:30px 15px;font-size:12px}
 <footer>PREHISTORIC AI STUDIO · CREATE WITHOUT LIMITS</footer>
 
 <script>
-let selectedStyle="Realistic 3D";
-document.querySelectorAll(".style").forEach(button=>{
-button.addEventListener("click",()=>{
-document.querySelectorAll(".style").forEach(b=>b.classList.remove("active"));
-button.classList.add("active");
-selectedStyle=button.dataset.style;
+const BACKEND_URL =
+  "https://prehistoric-ai-backend.premnathsubramani06.workers.dev";
+
+let selectedStyle = "Realistic 3D";
+
+document.querySelectorAll(".style").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".style").forEach(b =>
+      b.classList.remove("active")
+    );
+
+    button.classList.add("active");
+    selectedStyle = button.dataset.style;
+  });
 });
-});
-function generate(){
-const prompt=document.getElementById("prompt").value.trim();
-const duration=document.getElementById("duration").value;
-const message=document.getElementById("message");
-if(!prompt){message.textContent="Please enter a video description first.";return;}
-message.textContent="Your request is ready: "+selectedStyle+" · "+duration+" seconds. AI generation will be connected in a later development step.";
+
+async function generate() {
+  const prompt = document.getElementById("prompt").value.trim();
+  const message = document.getElementById("message");
+  const preview = document.getElementById("preview");
+  const button = document.querySelector(".generate");
+
+  if (!prompt) {
+    message.textContent = "Please enter a video description first.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Connecting to Agnes AI...";
+  preview.textContent = "Submitting your video request...";
+
+  try {
+    const response = await fetch(BACKEND_URL + "/generate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        prompt: selectedStyle + " style: " + prompt,
+        seconds: 12
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Generation request failed.");
+    }
+
+    message.textContent = "Video request submitted successfully!";
+    preview.textContent =
+      "Agnes response: " + JSON.stringify(result);
+
+  } catch (error) {
+    message.textContent = "Error: " + error.message;
+    preview.textContent = "Video request could not be completed.";
+  } finally {
+    button.disabled = false;
+  }
 }
 </script>
 </body>
