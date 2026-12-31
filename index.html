@@ -90,6 +90,7 @@ document.querySelectorAll(".style").forEach(button => {
   });
 });
 
+
 async function generate() {
   const prompt = document.getElementById("prompt").value.trim();
   const message = document.getElementById("message");
@@ -105,12 +106,27 @@ async function generate() {
   message.textContent = "Connecting to Agnes AI...";
   preview.textContent = "Submitting your video request...";
 
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+  function findValue(obj, keys) {
+    if (!obj || typeof obj !== "object") return null;
+
+    for (const key of keys) {
+      if (obj[key] != null) return obj[key];
+    }
+
+    for (const value of Object.values(obj)) {
+      const found = findValue(value, keys);
+      if (found != null) return found;
+    }
+
+    return null;
+  }
+
   try {
     const response = await fetch(BACKEND_URL + "/generate", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         prompt: selectedStyle + " style: " + prompt,
         seconds: 12
@@ -123,17 +139,64 @@ async function generate() {
       throw new Error(result.error || "Generation request failed.");
     }
 
-    message.textContent = "Video request submitted successfully!";
-    preview.textContent =
-      "Agnes response: " + JSON.stringify(result);
+    const videoId = findValue(result, [
+      "video_id", "videoId", "task_id", "taskId", "id"
+    ]);
+
+    if (!videoId) {
+      throw new Error("Video ID not found in Agnes response.");
+    }
+
+    message.textContent = "Video is generating...";
+    preview.textContent = "Please wait while your video is created.";
+
+    for (let i = 0; i < 120; i++) {
+      await wait(3000);
+
+      const statusResponse = await fetch(
+        BACKEND_URL + "/status?video_id=" + encodeURIComponent(videoId)
+      );
+
+      const statusResult = await statusResponse.json();
+
+      if (!statusResponse.ok) {
+        throw new Error(statusResult.error || "Status check failed.");
+      }
+
+      const status = String(
+        findValue(statusResult, ["status", "state"]) || ""
+      ).toLowerCase();
+
+      const videoUrl = findValue(statusResult, ["url", "video_url", "videoUrl"]);
+
+      if (videoUrl && /^https?:\/\//i.test(videoUrl)) {
+        const video = document.createElement("video");
+        video.src = videoUrl;
+        video.controls = true;
+        video.playsInline = true;
+        video.style.maxWidth = "100%";
+        video.style.maxHeight = "100%";
+
+        preview.replaceChildren(video);
+        message.textContent = "Your video is ready!";
+        return;
+      }
+
+      if (["failed", "error"].includes(status)) {
+        throw new Error("Agnes could not generate this video.");
+      }
+    }
+
+    throw new Error("Generation is taking longer than expected.");
 
   } catch (error) {
     message.textContent = "Error: " + error.message;
-    preview.textContent = "Video request could not be completed.";
+    preview.textContent = "Video could not be displayed.";
   } finally {
     button.disabled = false;
   }
 }
+
 </script>
 </body>
 </html>
